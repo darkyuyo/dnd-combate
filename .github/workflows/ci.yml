@@ -66,8 +66,13 @@ jobs:
 
       - run: npm ci
 
+      # Los runners de GitHub no tienen IPv6 y la conexión directa a la base es solo IPv6.
+      # `link` guarda la URL del connection pooler (IPv4) y `db push --remote` la usa.
+      - name: Vincular proyecto (vía pooler)
+        run: npx supabase link --project-ref "$SUPABASE_PROJECT_REF"
+
       - name: Migraciones pendientes
-        run: npx supabase db push --remote="$SUPABASE_PROJECT_REF" --dry-run
+        run: npx supabase db push --remote --dry-run
 
       - name: Aplicar migraciones
-        run: npx supabase db push --remote="$SUPABASE_PROJECT_REF" --yes
+        run: npx supabase db push --remote --yes
