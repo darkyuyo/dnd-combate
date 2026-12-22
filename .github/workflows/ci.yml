@@ -49,6 +49,9 @@ jobs:
       - name: Prueba de la sala (dos sesiones se ven en vivo por Realtime)
         run: node --env-file=.env.ci scripts/e2e-sala.mjs
 
+      - name: Prueba de iniciativa (todos ven el mismo orden)
+        run: node --env-file=.env.ci scripts/e2e-iniciativa.mjs
+
   migrate:
     name: Subir migraciones a Supabase (producción)
     needs: test

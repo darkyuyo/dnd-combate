@@ -4,9 +4,9 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { getRoomPreview, type RoomPreview } from '@/api/rooms';
 import { Button } from '@/components/Button';
-import { DmLobby } from '@/components/room/DmLobby';
+import { DmRoom } from '@/components/room/DmRoom';
 import { JoinForm } from '@/components/room/JoinForm';
-import { PlayerLobby } from '@/components/room/PlayerLobby';
+import { PlayerRoom } from '@/components/room/PlayerRoom';
 import { Screen } from '@/components/Screen';
 import { isValidCode, normalizeCode } from '@/domain/code';
 import { useRoom } from '@/hooks/useRoom';
@@ -68,7 +68,7 @@ export default function RoomScreen() {
   );
 }
 
-/** Sala de espera en vivo (solo miembros: el DM o un jugador ya unido). */
+/** Sala en vivo (solo miembros: el DM o un jugador ya unido). */
 function LiveRoom({ roomId, isDm }: { roomId: string; isDm: boolean }) {
   const { state, error, reload } = useRoom(roomId);
   const userId = useUserId();
@@ -83,7 +83,7 @@ function LiveRoom({ roomId, isDm }: { roomId: string; isDm: boolean }) {
   return (
     <View style={styles.live}>
       {error ? <Text style={styles.warn}>Sin conexión: los datos pueden estar desactualizados.</Text> : null}
-      {isDm ? <DmLobby state={state} /> : <PlayerLobby state={state} userId={userId} />}
+      {isDm ? <DmRoom state={state} reload={reload} /> : <PlayerRoom state={state} userId={userId} />}
     </View>
   );
 }
