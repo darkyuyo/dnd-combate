@@ -22,15 +22,19 @@ jobs:
 
       - run: npm ci
 
+      # Genera los tipos de las rutas (.expo/types) para que el typecheck valide los href.
+      - name: Generar tipos de rutas
+        run: npx expo customize tsconfig.json
+
       - name: Typecheck
         run: npm run typecheck
 
       - name: Lint
         run: npm run lint
 
-      # Solo los servicios que usan las pruebas: Postgres, Auth, PostgREST y Kong (gateway de la API).
+      # Solo los servicios que usan las pruebas: Postgres, Auth, PostgREST, Realtime y Kong (gateway de la API).
       - name: Levantar Supabase local
-        run: npx supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+        run: npx supabase start -x storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 
       - name: Pruebas pgTAP (supabase test db)
         run: npx supabase test db
@@ -41,6 +45,9 @@ jobs:
             --override-name api.url=EXPO_PUBLIC_SUPABASE_URL \
             --override-name auth.publishable_key=EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY > .env.ci
           node --env-file=.env.ci scripts/e2e-anon.mjs
+
+      - name: Prueba de la sala (dos sesiones se ven en vivo por Realtime)
+        run: node --env-file=.env.ci scripts/e2e-sala.mjs
 
   migrate:
     name: Subir migraciones a Supabase (producción)
