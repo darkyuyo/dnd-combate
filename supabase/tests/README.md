@@ -1,0 +1,5 @@
+-- Bloque de datos común, copiado al inicio de cada prueba (cada archivo es su propia transacción).
+-- Usuarios:  DM aaaaaaaa-…1 · P1 bbbbbbbb-…1 · P2 bbbbbbbb-…2 · P3 bbbbbbbb-…3 · Ajeno cccccccc-…1
+-- Sala 1 "AAAA" (DM): Aria (P1, 24/30 +8, mod 2), Brom (P2, 20/20, mod 1), Guardia (aliado 10/10),
+--                     Goblin 1 (enemigo 7/7 mod 2), Ogro (enemigo OCULTO 59/59 mod -1)
+-- Sala 2 "BBBB" (Ajeno): Lobo (enemigo)
