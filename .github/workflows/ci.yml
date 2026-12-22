@@ -1,0 +1,73 @@
+# Pruebas en cada push y PR. En push a main, si todo pasa, sube las migraciones a Supabase en la nube.
+# Vercel publica la web por su cuenta (integración con GitHub); este workflow no la despliega.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Typecheck, lint y pruebas de base de datos
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      # Solo los servicios que usan las pruebas: Postgres, Auth, PostgREST y Kong (gateway de la API).
+      - name: Levantar Supabase local
+        run: npx supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+
+      - name: Pruebas pgTAP (supabase test db)
+        run: npx supabase test db
+
+      - name: Prueba de punta a punta (sesiones anónimas por la API)
+        run: |
+          npx supabase status -o env \
+            --override-name api.url=EXPO_PUBLIC_SUPABASE_URL \
+            --override-name auth.publishable_key=EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY > .env.ci
+          node --env-file=.env.ci scripts/e2e-anon.mjs
+
+  migrate:
+    name: Subir migraciones a Supabase (producción)
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Nunca dos subidas de migraciones a la vez; tampoco se cancela una a medias.
+    concurrency:
+      group: supabase-production
+      cancel-in-progress: false
+    # Con el token basta: la CLI crea un rol de acceso temporal, no hace falta la contraseña de la base.
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ywsoitqmfzudkdnuplqw
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Migraciones pendientes
+        run: npx supabase db push --remote="$SUPABASE_PROJECT_REF" --dry-run
+
+      - name: Aplicar migraciones
+        run: npx supabase db push --remote="$SUPABASE_PROJECT_REF" --yes
