@@ -120,3 +120,39 @@ export async function rollInitiative(combatantId: string, manual?: number): Prom
   if (error) throw error;
   return data;
 }
+
+// --- Combate: turnos y vida ---------------------------------------------------
+
+/**
+ * Pasa al siguiente turno (el DM). Desde la fase de iniciativa arranca la ronda 1.
+ * Se manda el turno que ve la pantalla: si otro cambio llegó antes, el servidor no hace nada
+ * y se lanza `turno_desfasado` para que la pantalla se actualice en vez de saltar dos turnos.
+ */
+export async function nextTurn(roomId: string, expectedCombatant: string | null, expectedRound: number): Promise<void> {
+  const { data, error } = await supabase.rpc('next_turn', {
+    p_room: roomId,
+    // El tipo generado no marca el uuid como opcional, pero la función acepta null (antes del primer turno).
+    p_expected_combatant: expectedCombatant as string,
+    p_expected_round: expectedRound,
+  });
+  if (error) throw error;
+  if (!data) throw new Error('turno_desfasado');
+}
+
+/** Daño: primero se descuenta de la vida temporal y el resto de la vida (nunca baja de 0). */
+export async function applyDamage(combatantId: string, amount: number): Promise<void> {
+  const { error } = await supabase.rpc('apply_damage', { p_combatant: combatantId, p_amount: amount });
+  if (error) throw error;
+}
+
+/** Curación: sube la vida hasta la máxima; no toca la temporal. */
+export async function heal(combatantId: string, amount: number): Promise<void> {
+  const { error } = await supabase.rpc('heal', { p_combatant: combatantId, p_amount: amount });
+  if (error) throw error;
+}
+
+/** Vida temporal: reemplaza el valor (en D&D no se suma); 0 la quita. */
+export async function setTempHp(combatantId: string, value: number): Promise<void> {
+  const { error } = await supabase.rpc('set_temp_hp', { p_combatant: combatantId, p_value: value });
+  if (error) throw error;
+}

@@ -2,22 +2,31 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { RoomState } from '@/api/rooms';
+import { HpBar } from '@/components/HpBar';
 import { missingInitiative } from '@/domain/initiative';
 import { colors } from '@/theme/colors';
 
 import { CombatantCard } from './CombatantCard';
+import { HpEditor } from './HpEditor';
 import { InitiativeList } from './InitiativeList';
 import { RollInitiativePanel } from './RollInitiativePanel';
 
-type Props = { state: RoomState; userId: string | null };
+type Props = { state: RoomState; userId: string | null; reload: () => void };
 
-/** Vista del jugador, pensada para celular: tirar su iniciativa y ver el orden, el mismo que ve el DM. */
-export function PlayerRoom({ state, userId }: Props) {
+/**
+ * Vista del jugador, pensada para celular: tirar su iniciativa, ver el orden (el mismo que ve el DM),
+ * saber de quién es el turno y llevar su propia vida.
+ */
+export function PlayerRoom({ state, userId, reload }: Props) {
   const { room, combatants, secrets } = state;
   const me = combatants.find((c) => c.kind === 'player' && c.owner_id === userId) ?? null;
   const [lastRoll, setLastRoll] = useState<{ d20: number; total: number } | null>(null);
   const inLobby = room.status === 'lobby';
   const missing = missingInitiative(combatants);
+  const inCombat = room.status === 'combat';
+  const myTurn = inCombat && !!me && room.current_combatant_id === me.id;
+  // Si le toca a un enemigo oculto, el jugador no lo recibe: se muestra como turno del DM.
+  const current = combatants.find((c) => c.id === room.current_combatant_id) ?? null;
 
   return (
     <View style={styles.wrap}>
@@ -40,9 +49,23 @@ export function PlayerRoom({ state, userId }: Props) {
         </>
       ) : (
         <>
+          {inCombat ? (
+            myTurn ? (
+              <View style={[styles.turn, styles.myTurn]}>
+                <Text style={styles.myTurnText}>¡Es tu turno!</Text>
+                <Text style={styles.turnRound}>Ronda {room.round}</Text>
+              </View>
+            ) : (
+              <View style={styles.turn}>
+                <Text style={styles.turnRound}>Ronda {room.round}</Text>
+                <Text style={styles.turnText} numberOfLines={1}>{current ? `Turno de ${current.name}` : 'Turno del DM'}</Text>
+              </View>
+            )
+          ) : null}
+
           {me && me.initiative === null ? (
             <RollInitiativePanel me={me} onRolled={(d20, total) => setLastRoll({ d20, total })} />
-          ) : me ? (
+          ) : me && !inCombat ? (
             <View style={styles.box}>
               <Text style={styles.boxLabel}>Tu iniciativa</Text>
               <Text style={styles.myInit}>{me.initiative}</Text>
@@ -54,13 +77,22 @@ export function PlayerRoom({ state, userId }: Props) {
             </View>
           ) : null}
 
-          <InitiativeList combatants={combatants} secrets={secrets} myUserId={userId} />
+          {me && me.hp !== null && me.max_hp !== null ? (
+            <View style={styles.hpBox}>
+              <Text style={styles.boxLabel}>Tu vida</Text>
+              <HpBar hp={me.hp} maxHp={me.max_hp} tempHp={me.temp_hp ?? 0} />
+              <HpEditor combatantId={me.id} onChanged={reload} large />
+            </View>
+          ) : null}
+
+          <InitiativeList combatants={combatants} secrets={secrets} myUserId={userId}
+            currentId={room.current_combatant_id} />
 
           {missing.length > 0 ? (
             <Text style={styles.muted}>Faltan tirar: {missing.map((c) => c.name).join(', ')}</Text>
-          ) : (
-            <Text style={styles.muted}>Ya tiraron todos.</Text>
-          )}
+          ) : !inCombat ? (
+            <Text style={styles.muted}>Ya tiraron todos. Esperando a que el DM empiece.</Text>
+          ) : null}
         </>
       )}
     </View>
@@ -87,4 +119,25 @@ const styles = StyleSheet.create({
   section: { gap: 10 },
   sectionTitle: { color: colors.muted, fontSize: 15, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 },
   muted: { color: colors.muted, fontSize: 15 },
+  turn: {
+    padding: 16,
+    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    gap: 4,
+  },
+  myTurn: { borderWidth: 3, borderColor: colors.accent, backgroundColor: '#2A2519', paddingVertical: 24 },
+  myTurnText: { color: colors.accent, fontSize: 34, fontWeight: '800' },
+  turnRound: { color: colors.muted, fontSize: 14, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 },
+  turnText: { color: colors.text, fontSize: 22, fontWeight: '700' },
+  hpBox: {
+    gap: 12,
+    padding: 16,
+    borderRadius: 12,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
 });

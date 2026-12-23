@@ -83,7 +83,7 @@ function LiveRoom({ roomId, isDm }: { roomId: string; isDm: boolean }) {
   return (
     <View style={styles.live}>
       {error ? <Text style={styles.warn}>Sin conexión: los datos pueden estar desactualizados.</Text> : null}
-      {isDm ? <DmRoom state={state} reload={reload} /> : <PlayerRoom state={state} userId={userId} />}
+      {isDm ? <DmRoom state={state} reload={reload} /> : <PlayerRoom state={state} userId={userId} reload={reload} />}
     </View>
   );
 }

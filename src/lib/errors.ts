@@ -18,6 +18,8 @@ const MESSAGES: Record<string, string> = {
   dado_invalido: 'El dado debe estar entre 1 y 20.',
   orden_invalido: 'Alguien tiró mientras ordenabas. Se actualizó el orden: inténtalo de nuevo.',
   combatiente_no_encontrado: 'Ese combatiente ya no existe.',
+  turno_desfasado: 'El turno ya había cambiado. Se actualizó la pantalla.',
+  sin_combatientes: 'No queda nadie en pie en el orden de iniciativa.',
 };
 
 export function errorMessage(e: unknown): string {

@@ -11,15 +11,18 @@ type Props = {
   combatants: Combatant[];
   secrets: Record<string, EnemySecret>;
   myUserId?: string | null;
+  /** Combatiente al que le toca (rooms.current_combatant_id). */
+  currentId?: string | null;
   /** Acciones del DM por fila: recibe el combatiente, su índice y el orden completo. */
   actions?: (c: Combatant, index: number, order: Combatant[]) => ReactNode;
+  footer?: (c: Combatant) => ReactNode;
 };
 
 /**
  * Orden de iniciativa, el mismo para todos: el que guarda el servidor (init_order).
  * Los jugadores lo reciben sin los enemigos ocultos; la numeración es la de su lista.
  */
-export function InitiativeList({ combatants, secrets, myUserId, actions }: Props) {
+export function InitiativeList({ combatants, secrets, myUserId, currentId, actions, footer }: Props) {
   const order = initiativeOrder(combatants);
   return (
     <View style={styles.wrap}>
@@ -34,7 +37,9 @@ export function InitiativeList({ combatants, secrets, myUserId, actions }: Props
             secret={secrets[c.id]}
             position={i + 1}
             mine={!!myUserId && c.kind === 'player' && c.owner_id === myUserId}
+            current={!!currentId && c.id === currentId}
             actions={actions?.(c, i, order)}
+            footer={footer?.(c)}
           />
         ))
       )}

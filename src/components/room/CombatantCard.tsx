@@ -16,8 +16,12 @@ type Props = {
   /** Posición en el orden de iniciativa (1 = primero). */
   position?: number;
   mine?: boolean;
+  /** Es su turno: borde y etiqueta resaltados. */
+  current?: boolean;
   /** Acciones a la derecha (botones del DM). */
   actions?: ReactNode;
+  /** Contenido extra debajo de las acciones (el editor de vida del DM). */
+  footer?: ReactNode;
 };
 
 /**
@@ -25,7 +29,7 @@ type Props = {
  * vida de jugadores y aliados, para todos; vida y modificador de enemigos, solo el DM
  * (llega en `secret`); a los jugadores, del enemigo solo les llega el estado.
  */
-export function CombatantCard({ combatant: c, secret, position, mine, actions }: Props) {
+export function CombatantCard({ combatant: c, secret, position, mine, current, actions, footer }: Props) {
   const isEnemy = c.kind === 'enemy';
   const hp = isEnemy ? secret?.hp : c.hp;
   const maxHp = isEnemy ? secret?.max_hp : c.max_hp;
@@ -36,7 +40,8 @@ export function CombatantCard({ combatant: c, secret, position, mine, actions }:
   const showBar = hp !== null && hp !== undefined && !!maxHp;
 
   return (
-    <View style={[styles.card, mine && styles.mine, down && styles.down]}>
+    <View style={[styles.card, mine && styles.mine, down && styles.down, current && styles.current]}>
+      {current ? <Text style={styles.turnTag}>{mine ? "▶ TU TURNO" : "▶ SU TURNO"}</Text> : null}
       <View style={styles.top}>
         {position !== undefined ? <Text style={styles.position}>{position}</Text> : null}
         <View style={styles.titleCol}>
@@ -66,9 +71,10 @@ export function CombatantCard({ combatant: c, secret, position, mine, actions }:
       </View>
 
       {showBar ? <HpBar hp={hp} maxHp={maxHp} tempHp={tempHp ?? 0} /> : null}
-      {!isEnemy && down ? <Text style={styles.downText}>{statusLabel(c.status)}</Text> : null}
+      {down && showBar ? <Text style={styles.downText}>{statusLabel(c.status)}</Text> : null}
 
       {actions ? <View style={styles.actions}>{actions}</View> : null}
+      {footer}
     </View>
   );
 }
@@ -84,6 +90,8 @@ const styles = StyleSheet.create({
   },
   mine: { borderColor: colors.accent },
   down: { opacity: 0.6 },
+  current: { borderColor: colors.accent, borderWidth: 3, backgroundColor: '#2A2519', opacity: 1 },
+  turnTag: { color: colors.accent, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   position: { color: colors.muted, fontSize: 22, fontWeight: '800', minWidth: 28, textAlign: 'center' },
   titleCol: { flex: 1, gap: 4 },

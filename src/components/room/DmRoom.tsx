@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import {
+  nextTurn,
   revealCombatant,
   rollInitiative,
   setInitiativeOrder,
@@ -9,12 +11,13 @@ import {
   type RoomState,
 } from '@/api/rooms';
 import { Button } from '@/components/Button';
-import { missingInitiative, moveInOrder } from '@/domain/initiative';
+import { initiativeOrder, missingInitiative, moveInOrder } from '@/domain/initiative';
 import { useAction } from '@/hooks/useAction';
 import { colors } from '@/theme/colors';
 
 import { AddCombatantsForm } from './AddCombatantsForm';
 import { CombatantCard } from './CombatantCard';
+import { HpEditor } from './HpEditor';
 import { InitiativeList } from './InitiativeList';
 import { SharePanel } from './SharePanel';
 
@@ -23,6 +26,7 @@ type Props = { state: RoomState; reload: () => void };
 /**
  * Vista del DM, pensada para notebook (dos columnas) y usable en celular (una columna).
  * En espera: arma la mesa e inicia. En iniciativa: tira por quien falte y ajusta el orden.
+ * En combate: pasa los turnos y cambia la vida de enemigos y aliados (la de los jugadores es de ellos).
  */
 export function DmRoom({ state, reload }: Props) {
   const { width } = useWindowDimensions();
@@ -30,6 +34,11 @@ export function DmRoom({ state, reload }: Props) {
   const { room, combatants, secrets } = state;
   const { busy, error, run } = useAction(reload);
   const inLobby = room.status === 'lobby';
+  const inCombat = room.status === 'combat';
+  // Combatiente con el editor de vida abierto (uno a la vez, para no llenar la pantalla).
+  const [editing, setEditing] = useState<string | null>(null);
+  const order = initiativeOrder(combatants);
+  const current = combatants.find((c) => c.id === room.current_combatant_id) ?? null;
 
   const missing = missingInitiative(combatants);
   const missingNpcs = missing.filter((c) => c.kind !== 'player');
@@ -39,6 +48,33 @@ export function DmRoom({ state, reload }: Props) {
       <Button label="Revelar" size="small" variant="secondary" loading={busy === `reveal:${c.id}`}
         onPress={() => run(`reveal:${c.id}`, () => revealCombatant(c.id))} />
     ) : null;
+
+  const hpToggle = (c: Combatant) =>
+    c.kind !== 'player' ? (
+      <Button label={editing === c.id ? 'Cerrar vida' : 'Vida'} size="small" variant="secondary"
+        onPress={() => setEditing(editing === c.id ? null : c.id)} />
+    ) : null;
+  const hpFooter = (c: Combatant) =>
+    editing === c.id && c.kind !== 'player' ? <HpEditor combatantId={c.id} onChanged={reload} /> : null;
+
+  const turnBar = inCombat ? (
+    <View style={styles.turnBar}>
+      <Text style={styles.turnRound}>Ronda {room.round}</Text>
+      <Text style={styles.turnName} numberOfLines={1}>Turno de {current?.name ?? '—'}</Text>
+      <Button label="Siguiente turno →" loading={busy === 'next'}
+        onPress={() => run('next', () => nextTurn(room.id, room.current_combatant_id, room.round))} />
+    </View>
+  ) : (
+    <View style={styles.section}>
+      <Button label="Empezar el combate (ronda 1)" loading={busy === 'next'} disabled={order.length === 0}
+        onPress={() => run('next', () => nextTurn(room.id, room.current_combatant_id, room.round))} />
+      <Text style={styles.muted}>
+        {missing.some((c) => c.kind === 'player')
+          ? 'Puedes empezar aunque falten jugadores: entran al orden cuando tiren.'
+          : 'Cuando estén todos, empieza: el primero del orden tiene el turno.'}
+      </Text>
+    </View>
+  );
 
   const main = inLobby ? (
     <View style={styles.section}>
@@ -53,6 +89,8 @@ export function DmRoom({ state, reload }: Props) {
     </View>
   ) : (
     <>
+      {inCombat ? turnBar : null}
+      {inCombat && missing.length === 0 ? null : (
       <View style={styles.section}>
         <View style={styles.rowBetween}>
           <Text style={styles.title}>Faltan tirar ({missing.length})</Text>
@@ -79,17 +117,23 @@ export function DmRoom({ state, reload }: Props) {
                     variant={c.kind === 'player' ? 'secondary' : 'primary'} loading={busy === `roll:${c.id}`}
                     onPress={() => run(`roll:${c.id}`, () => rollInitiative(c.id))} />
                   {revealButton(c)}
+                  {hpToggle(c)}
                 </>
               }
+              footer={hpFooter(c)}
             />
           ))
         )}
       </View>
+      )}
+      {inCombat ? null : turnBar}
 
       <View style={styles.section}>
         <InitiativeList
           combatants={combatants}
           secrets={secrets}
+          currentId={room.current_combatant_id}
+          footer={hpFooter}
           actions={(c, i, order) => {
             const ids = order.map((o) => o.id);
             const move = (dir: -1 | 1) => {
@@ -103,6 +147,7 @@ export function DmRoom({ state, reload }: Props) {
                 <Button label="↓ Bajar" size="small" variant="secondary" disabled={i === order.length - 1 || !!busy}
                   onPress={() => move(1)} />
                 {revealButton(c)}
+                {hpToggle(c)}
               </>
             );
           }}
@@ -119,7 +164,7 @@ export function DmRoom({ state, reload }: Props) {
       <View>
         <Text style={styles.kicker}>Eres el DM de</Text>
         <Text style={styles.roomName}>{room.name}</Text>
-        <Text style={styles.phase}>{inLobby ? 'Sala de espera' : 'Iniciativa'}</Text>
+        <Text style={styles.phase}>{inLobby ? 'Sala de espera' : inCombat ? 'Combate' : 'Iniciativa'}</Text>
       </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <View style={[styles.cols, wide && styles.colsWide]}>
@@ -148,4 +193,14 @@ const styles = StyleSheet.create({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' },
   title: { color: colors.muted, fontSize: 15, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 },
   muted: { color: colors.muted, fontSize: 14 },
+  turnBar: {
+    gap: 8,
+    padding: 16,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: colors.accent,
+    backgroundColor: colors.surface,
+  },
+  turnRound: { color: colors.accent, fontSize: 15, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 1 },
+  turnName: { color: colors.text, fontSize: 24, fontWeight: '700' },
 });
