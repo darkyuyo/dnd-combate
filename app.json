@@ -16,7 +16,25 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.darkyuyo.dndcombate",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "dnd-combate.vercel.app",
+              "pathPrefix": "/sala"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -42,6 +60,17 @@
       "typedRoutes": true
     },
     "backgroundColor": "#120F24",
-    "primaryColor": "#8B5CF6"
+    "primaryColor": "#8B5CF6",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "5b59ce72-a363-4cea-b615-4d8ea7b2f15c"
+      }
+    },
+    "owner": "alfredollanos"
   }
 }

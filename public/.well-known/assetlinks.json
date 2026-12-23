@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.darkyuyo.dndcombate",
+      "sha256_cert_fingerprints": [
+        "21:83:5A:90:67:9B:94:24:7B:77:03:47:95:CA:BE:90:41:DE:44:9A:4A:41:9C:DD:03:B2:FA:93:1C:66:7F:F3"
+      ]
+    }
+  }
+]
