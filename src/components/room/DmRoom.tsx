@@ -1,7 +1,9 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import {
+  closeRoom,
   nextTurn,
   revealCombatant,
   rollInitiative,
@@ -11,6 +13,7 @@ import {
   type RoomState,
 } from '@/api/rooms';
 import { Button } from '@/components/Button';
+import { ConfirmButton } from '@/components/ConfirmButton';
 import { initiativeOrder, missingInitiative, moveInOrder } from '@/domain/initiative';
 import { useAction } from '@/hooks/useAction';
 import { colors } from '@/theme/colors';
@@ -172,6 +175,15 @@ export function DmRoom({ state, reload }: Props) {
         <View style={[styles.col, wide && styles.sideCol]}>
           <SharePanel code={room.code} initiallyOpen={inLobby} />
           <AddCombatantsForm roomId={room.id} onAdded={reload} />
+          <ConfirmButton
+            label="Cerrar sala"
+            warning="Se termina la partida para todos: nadie podrá seguir ni unirse con este código."
+            confirmLabel="Sí, cerrar"
+            loading={busy === 'close'}
+            onConfirm={async () => {
+              if (await run('close', () => closeRoom(room.id))) router.dismissTo('/');
+            }}
+          />
         </View>
       </View>
     </View>

@@ -156,3 +156,17 @@ export async function setTempHp(combatantId: string, value: number): Promise<voi
   const { error } = await supabase.rpc('set_temp_hp', { p_combatant: combatantId, p_value: value });
   if (error) throw error;
 }
+
+// --- Salir y cerrar -------------------------------------------------------------
+
+/** El jugador quita su personaje de la mesa (si era su turno, pasa al siguiente). */
+export async function leaveRoom(roomId: string): Promise<void> {
+  const { error } = await supabase.rpc('leave_room', { p_room: roomId });
+  if (error) throw error;
+}
+
+/** El DM cierra la sala: queda marcada como cerrada y a todos les llega el aviso. */
+export async function closeRoom(roomId: string): Promise<void> {
+  const { error } = await supabase.rpc('close_room', { p_room: roomId });
+  if (error) throw error;
+}

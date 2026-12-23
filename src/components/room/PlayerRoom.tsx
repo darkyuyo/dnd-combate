@@ -1,9 +1,12 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { RoomState } from '@/api/rooms';
+import { leaveRoom, type RoomState } from '@/api/rooms';
+import { ConfirmButton } from '@/components/ConfirmButton';
 import { HpBar } from '@/components/HpBar';
 import { missingInitiative } from '@/domain/initiative';
+import { useAction } from '@/hooks/useAction';
 import { colors } from '@/theme/colors';
 
 import { CombatantCard } from './CombatantCard';
@@ -20,6 +23,7 @@ type Props = { state: RoomState; userId: string | null; reload: () => void };
 export function PlayerRoom({ state, userId, reload }: Props) {
   const { room, combatants, secrets } = state;
   const me = combatants.find((c) => c.kind === 'player' && c.owner_id === userId) ?? null;
+  const { busy, error, run } = useAction();
   const [lastRoll, setLastRoll] = useState<{ d20: number; total: number } | null>(null);
   const inLobby = room.status === 'lobby';
   const missing = missingInitiative(combatants);
@@ -95,6 +99,20 @@ export function PlayerRoom({ state, userId, reload }: Props) {
           ) : null}
         </>
       )}
+      {me ? (
+        <View style={styles.leave}>
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+          <ConfirmButton
+            label="Salir de la sala"
+            warning={`${me.name} se quita de la mesa. Para volver tendrás que unirte de nuevo.`}
+            confirmLabel="Sí, salir"
+            loading={busy === 'leave'}
+            onConfirm={async () => {
+              if (await run('leave', () => leaveRoom(room.id))) router.dismissTo('/');
+            }}
+          />
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -119,6 +137,8 @@ const styles = StyleSheet.create({
   section: { gap: 10 },
   sectionTitle: { color: colors.muted, fontSize: 15, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 },
   muted: { color: colors.muted, fontSize: 15 },
+  leave: { gap: 8, marginTop: 16 },
+  error: { color: colors.danger, fontSize: 15 },
   turn: {
     padding: 16,
     borderRadius: 14,

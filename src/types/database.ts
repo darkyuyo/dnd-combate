@@ -173,6 +173,9 @@ isOneToOne: false
 "apply_damage":
 { Args: { "p_amount": number,"p_combatant": string }; Returns: undefined
                            },
+"close_room":
+{ Args: { "p_room": string }; Returns: undefined
+                           },
 "create_room":
 { Args: { "p_name": string }; Returns: {
               "code": string,
@@ -220,6 +223,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"leave_room":
+{ Args: { "p_room": string }; Returns: undefined
+                           },
 "new_combat":
 { Args: { "p_room": string }; Returns: undefined
                            },
@@ -283,7 +289,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "claim_status": "pending"|"approved"|"rejected","combatant_kind": "player"|"ally"|"enemy","die_kind": "d4"|"d6"|"d8"|"d10"|"d12"|"d20"|"d100","hp_status": "ileso"|"herido"|"malherido"|"casi_muerto"|"caido"|"inconsciente","room_status": "lobby"|"initiative"|"combat"
+            "claim_status": "pending"|"approved"|"rejected","combatant_kind": "player"|"ally"|"enemy","die_kind": "d4"|"d6"|"d8"|"d10"|"d12"|"d20"|"d100","hp_status": "ileso"|"herido"|"malherido"|"casi_muerto"|"caido"|"inconsciente","room_status": "lobby"|"initiative"|"combat"|"closed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -403,7 +409,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "claim_status": ["pending", "approved", "rejected"],"combatant_kind": ["player", "ally", "enemy"],"die_kind": ["d4", "d6", "d8", "d10", "d12", "d20", "d100"],"hp_status": ["ileso", "herido", "malherido", "casi_muerto", "caido", "inconsciente"],"room_status": ["lobby", "initiative", "combat"]
+            "claim_status": ["pending", "approved", "rejected"],"combatant_kind": ["player", "ally", "enemy"],"die_kind": ["d4", "d6", "d8", "d10", "d12", "d20", "d100"],"hp_status": ["ileso", "herido", "malherido", "casi_muerto", "caido", "inconsciente"],"room_status": ["lobby", "initiative", "combat", "closed"]
           }
         }
 } as const

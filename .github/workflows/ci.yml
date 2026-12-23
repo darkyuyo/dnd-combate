@@ -55,6 +55,9 @@ jobs:
       - name: Prueba de combate (turnos y vida)
         run: node --env-file=.env.ci scripts/e2e-combate.mjs
 
+      - name: Prueba de salir y cerrar la sala
+        run: node --env-file=.env.ci scripts/e2e-salir.mjs
+
   migrate:
     name: Subir migraciones a Supabase (producción)
     needs: test

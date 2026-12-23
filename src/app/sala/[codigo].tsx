@@ -54,6 +54,8 @@ export default function RoomScreen() {
     body = <ActivityIndicator color={colors.accent} size="large" style={styles.spinner} />;
   } else if (preview === null) {
     body = <Message text={`No existe una sala con el código ${code}.`} />;
+  } else if (preview.status === 'closed' && !preview.is_dm && !preview.my_combatant_id) {
+    body = <Message text={`La sala ${code} ya se cerró.`} />;
   } else if (preview.is_dm || preview.my_combatant_id) {
     body = <LiveRoom roomId={preview.id} isDm={preview.is_dm} />;
   } else {
@@ -80,6 +82,9 @@ function LiveRoom({ roomId, isDm }: { roomId: string; isDm: boolean }) {
       <ActivityIndicator color={colors.accent} size="large" style={styles.spinner} />
     );
   }
+  if (state.room.status === 'closed') {
+    return <Message text={isDm ? 'Cerraste esta sala.' : 'El DM cerró la sala. ¡Gracias por jugar!'} />;
+  }
   return (
     <View style={styles.live}>
       {error ? <Text style={styles.warn}>Sin conexión: los datos pueden estar desactualizados.</Text> : null}
@@ -101,7 +106,7 @@ function Message({ text, action }: { text: string; action?: { label: string; onP
     <View style={styles.message}>
       <Text style={styles.messageText}>{text}</Text>
       {action ? <Button label={action.label} onPress={action.onPress} /> : null}
-      <Button label="Volver al inicio" variant="secondary" onPress={() => router.replace('/')} />
+      <Button label="Volver al inicio" variant="secondary" onPress={() => router.dismissTo('/')} />
     </View>
   );
 }
