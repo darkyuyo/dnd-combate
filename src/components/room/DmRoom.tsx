@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import {
   closeRoom,
@@ -10,12 +10,13 @@ import {
   setInitiativeOrder,
   startCombat,
   type Combatant,
+  type EnemySecret,
   type RoomState,
 } from '@/api/rooms';
 import { Button } from '@/components/Button';
 import { ConfirmButton } from '@/components/ConfirmButton';
 import { DiceRollOverlay, type DiceResult } from '@/components/DiceRoll';
-import { initiativeOrder, missingInitiative, moveInOrder } from '@/domain/initiative';
+import { initiativeOrder, missingInitiative } from '@/domain/initiative';
 import { useAction } from '@/hooks/useAction';
 import { colors } from '@/theme/colors';
 import { fonts } from '@/theme/fonts';
@@ -27,6 +28,8 @@ import { InitiativeList } from './InitiativeList';
 import { SharePanel } from './SharePanel';
 
 type Props = { state: RoomState; reload: () => void };
+
+const dragHint = Platform.OS === 'web' ? 'arrastra las tarjetas' : 'mantén apretada una tarjeta y arrástrala';
 
 /**
  * Vista del DM, pensada para notebook (dos columnas) y usable en celular (una columna).
@@ -61,7 +64,9 @@ export function DmRoom({ state, reload }: Props) {
         onPress={() => setEditing(editing === c.id ? null : c.id)} />
     ) : null;
   const hpFooter = (c: Combatant) =>
-    editing === c.id && c.kind !== 'player' ? <HpEditor combatantId={c.id} onChanged={reload} /> : null;
+    editing === c.id && c.kind !== 'player' ? (
+      <HpEditor combatantId={c.id} onChanged={reload} current={hpOf(c, secrets[c.id])} />
+    ) : null;
 
   const turnBar = inCombat ? (
     <View style={styles.turnBar}>
@@ -145,26 +150,17 @@ export function DmRoom({ state, reload }: Props) {
           secrets={secrets}
           currentId={room.current_combatant_id}
           footer={hpFooter}
-          actions={(c, i, order) => {
-            const ids = order.map((o) => o.id);
-            const move = (dir: -1 | 1) => {
-              const next = moveInOrder(ids, i, dir);
-              if (next) run(`move:${c.id}`, () => setInitiativeOrder(room.id, next));
-            };
-            return (
-              <>
-                <Button label="↑ Subir" size="small" variant="secondary" disabled={i === 0 || !!busy}
-                  onPress={() => move(-1)} />
-                <Button label="↓ Bajar" size="small" variant="secondary" disabled={i === order.length - 1 || !!busy}
-                  onPress={() => move(1)} />
-                {revealButton(c)}
-                {hpToggle(c)}
-              </>
-            );
-          }}
+          onReorder={(ids) => run('move', () => setInitiativeOrder(room.id, ids))}
+          canDrag={(c) => editing !== c.id}
+          actions={(c) => (
+            <>
+              {revealButton(c)}
+              {hpToggle(c)}
+            </>
+          )}
         />
         <Text style={styles.muted}>
-          Empates: va primero el de mayor modificador. Usa Subir y Bajar para el ajuste manual; todos ven el cambio.
+          Empates: va primero el de mayor modificador. Para cambiar el orden, {dragHint}; todos ven el cambio.
         </Text>
       </View>
     </>
@@ -197,6 +193,13 @@ export function DmRoom({ state, reload }: Props) {
       <DiceRollOverlay rolls={dice} onClose={() => setDice(null)} />
     </View>
   );
+}
+
+/** Vida a la vista del DM: la de los enemigos llega aparte, en sus secretos. */
+function hpOf(c: Combatant, secret?: EnemySecret) {
+  const src = c.kind === 'enemy' ? secret : c;
+  if (!src || src.hp === null || src.max_hp === null) return undefined;
+  return { hp: src.hp, maxHp: src.max_hp, tempHp: src.temp_hp ?? 0 };
 }
 
 function diceFor(c: Combatant, total: number): DiceResult {

@@ -23,6 +23,8 @@ type Props = {
   actions?: ReactNode;
   /** Contenido extra debajo de las acciones (el editor de vida del DM). */
   footer?: ReactNode;
+  /** Se puede arrastrar para cambiar el orden: muestra el agarre. */
+  draggable?: boolean;
 };
 
 /**
@@ -30,7 +32,7 @@ type Props = {
  * vida de jugadores y aliados, para todos; vida y modificador de enemigos, solo el DM
  * (llega en `secret`); a los jugadores, del enemigo solo les llega el estado.
  */
-export function CombatantCard({ combatant: c, secret, position, mine, current, actions, footer }: Props) {
+export function CombatantCard({ combatant: c, secret, position, mine, current, actions, footer, draggable }: Props) {
   const isEnemy = c.kind === 'enemy';
   const hp = isEnemy ? secret?.hp : c.hp;
   const maxHp = isEnemy ? secret?.max_hp : c.max_hp;
@@ -68,6 +70,9 @@ export function CombatantCard({ combatant: c, secret, position, mine, current, a
             <Text style={styles.initValue}>{c.initiative}</Text>
             <Text style={styles.initLabel}>inic.</Text>
           </View>
+        ) : null}
+        {draggable ? (
+          <Text style={styles.grip} accessibilityLabel="Arrastrar para cambiar el orden">⠿</Text>
         ) : null}
       </View>
 
@@ -116,4 +121,5 @@ const styles = StyleSheet.create({
   status: { fontSize: 16, fontWeight: '600' },
   downText: { color: colors.muted, fontSize: 14 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  grip: { color: colors.muted, fontSize: 24, lineHeight: 28, marginLeft: -4 },
 });

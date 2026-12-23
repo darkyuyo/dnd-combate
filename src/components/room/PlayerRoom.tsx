@@ -91,7 +91,8 @@ export function PlayerRoom({ state, userId, reload }: Props) {
             <View style={styles.hpBox}>
               <Text style={styles.boxLabel}>Tu vida</Text>
               <HpBar hp={me.hp} maxHp={me.max_hp} tempHp={me.temp_hp ?? 0} />
-              <HpEditor combatantId={me.id} onChanged={reload} large />
+              <HpEditor combatantId={me.id} onChanged={reload} large
+                current={{ hp: me.hp, maxHp: me.max_hp, tempHp: me.temp_hp ?? 0 }} />
             </View>
           ) : null}
 

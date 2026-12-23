@@ -15,14 +15,3 @@ export function initiativeOrder(combatants: Combatant[]): Combatant[] {
 export function missingInitiative(combatants: Combatant[]): Combatant[] {
   return combatants.filter((c) => c.initiative === null);
 }
-
-/** Ids del orden con el elemento `index` movido una posición arriba (-1) o abajo (+1). */
-export function moveInOrder(ids: string[], index: number, dir: -1 | 1): string[] | null {
-  const target = index + dir;
-  if (index < 0 || index >= ids.length || target < 0 || target >= ids.length) return null;
-  const next = [...ids];
-  const a = next[index]!;
-  next[index] = next[target]!;
-  next[target] = a;
-  return next;
-}
