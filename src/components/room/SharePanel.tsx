@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-na
 import { QrCode } from '@/components/QrCode';
 import { roomUrl } from '@/lib/config';
 import { colors } from '@/theme/colors';
+import { fonts } from '@/theme/fonts';
 
 type Props = { code: string; initiallyOpen: boolean };
 
@@ -50,10 +51,10 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 44 },
-  label: { color: colors.muted, fontSize: 14 },
-  code: { color: colors.accent, fontSize: 56, fontWeight: '800', letterSpacing: 10 },
+  label: { color: colors.muted, fontSize: 14, fontFamily: fonts.displayMedium },
+  code: { color: colors.gold, fontSize: 56, fontFamily: fonts.display, letterSpacing: 10 },
   codeSmall: { fontSize: 32, letterSpacing: 6 },
-  toggle: { color: colors.accent, fontSize: 15, fontWeight: '700' },
+  toggle: { color: colors.accent, fontSize: 15, fontFamily: fonts.displayMedium },
   body: { alignItems: 'center', gap: 8 },
   qr: { padding: 8, backgroundColor: '#FFFFFF', borderRadius: 12 },
   url: { color: colors.muted, fontSize: 14 },

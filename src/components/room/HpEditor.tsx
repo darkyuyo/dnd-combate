@@ -51,12 +51,19 @@ export function HpEditor({ combatantId, onChanged, large }: Props) {
           maxLength={4}
           style={[styles.input, large && styles.inputLarge]}
         />
-        <View style={styles.buttons}>
+        <Text style={styles.hint}>puntos de golpe</Text>
+      </View>
+      <View style={styles.buttons}>
+        <View style={styles.cell}>
           <Button label="Daño" variant="danger" size={large ? 'normal' : 'small'} loading={busy === 'damage'}
             disabled={!!busy} onPress={() => submit('damage')} />
+        </View>
+        <View style={styles.cell}>
           <Button label="Curar" variant="secondary" size={large ? 'normal' : 'small'} loading={busy === 'heal'}
             disabled={!!busy} onPress={() => submit('heal')} />
-          <Button label="Temporal" variant="secondary" size={large ? 'normal' : 'small'} loading={busy === 'temp'}
+        </View>
+        <View style={styles.cell}>
+          <Button label="Temp." accessibilityLabel="Vida temporal" variant="secondary" size={large ? 'normal' : 'small'} loading={busy === 'temp'}
             disabled={!!busy} onPress={() => submit('temp')} />
         </View>
       </View>
@@ -66,15 +73,15 @@ export function HpEditor({ combatantId, onChanged, large }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 6 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  wrap: { gap: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   input: {
     width: 84,
     minHeight: 44,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.surfaceRaised,
     color: colors.text,
     fontSize: 20,
     fontWeight: '700',
@@ -82,6 +89,8 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   inputLarge: { width: 96, minHeight: 56, fontSize: 24 },
-  buttons: { flexDirection: 'row', gap: 8, flexWrap: 'wrap', flexShrink: 1 },
+  buttons: { flexDirection: 'row', gap: 8 },
+  cell: { flex: 1 },
+  hint: { color: colors.muted, fontSize: 14 },
   error: { color: colors.danger, fontSize: 14 },
 });

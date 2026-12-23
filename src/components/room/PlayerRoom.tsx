@@ -4,10 +4,12 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { leaveRoom, type RoomState } from '@/api/rooms';
 import { ConfirmButton } from '@/components/ConfirmButton';
+import { DiceRollOverlay, type DiceResult } from '@/components/DiceRoll';
 import { HpBar } from '@/components/HpBar';
 import { missingInitiative } from '@/domain/initiative';
 import { useAction } from '@/hooks/useAction';
 import { colors } from '@/theme/colors';
+import { fonts } from '@/theme/fonts';
 
 import { CombatantCard } from './CombatantCard';
 import { HpEditor } from './HpEditor';
@@ -25,6 +27,7 @@ export function PlayerRoom({ state, userId, reload }: Props) {
   const me = combatants.find((c) => c.kind === 'player' && c.owner_id === userId) ?? null;
   const { busy, error, run } = useAction();
   const [lastRoll, setLastRoll] = useState<{ d20: number; total: number } | null>(null);
+  const [dice, setDice] = useState<DiceResult[] | null>(null);
   const inLobby = room.status === 'lobby';
   const missing = missingInitiative(combatants);
   const inCombat = room.status === 'combat';
@@ -68,7 +71,10 @@ export function PlayerRoom({ state, userId, reload }: Props) {
           ) : null}
 
           {me && me.initiative === null ? (
-            <RollInitiativePanel me={me} onRolled={(d20, total) => setLastRoll({ d20, total })} />
+            <RollInitiativePanel me={me} onRolled={(d20, total, animate) => {
+                setLastRoll({ d20, total });
+                if (animate) setDice([{ label: 'Tu iniciativa', d20, modifier: me.modifier ?? 0 }]);
+              }} />
           ) : me && !inCombat ? (
             <View style={styles.box}>
               <Text style={styles.boxLabel}>Tu iniciativa</Text>
@@ -113,6 +119,7 @@ export function PlayerRoom({ state, userId, reload }: Props) {
           />
         </View>
       ) : null}
+      <DiceRollOverlay rolls={dice} onClose={() => setDice(null)} />
     </View>
   );
 }
@@ -120,8 +127,8 @@ export function PlayerRoom({ state, userId, reload }: Props) {
 const styles = StyleSheet.create({
   wrap: { gap: 20 },
   header: { gap: 4 },
-  title: { color: colors.text, fontSize: 28, fontWeight: '700' },
-  code: { color: colors.accent, fontSize: 18, fontWeight: '700', letterSpacing: 4 },
+  title: { color: colors.text, fontSize: 30, fontFamily: fonts.display },
+  code: { color: colors.gold, fontSize: 18, fontFamily: fonts.display, letterSpacing: 4 },
   box: {
     padding: 16,
     borderRadius: 12,
@@ -132,10 +139,10 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   boxText: { color: colors.text, fontSize: 17, textAlign: 'center' },
-  boxLabel: { color: colors.muted, fontSize: 15 },
-  myInit: { color: colors.accent, fontSize: 56, fontWeight: '800' },
+  boxLabel: { color: colors.gold, fontSize: 15, fontFamily: fonts.displayMedium },
+  myInit: { color: colors.gold, fontSize: 56, fontWeight: '800' },
   section: { gap: 10 },
-  sectionTitle: { color: colors.muted, fontSize: 15, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 },
+  sectionTitle: { color: colors.gold, fontSize: 16, fontFamily: fonts.display, letterSpacing: 1 },
   muted: { color: colors.muted, fontSize: 15 },
   leave: { gap: 8, marginTop: 16 },
   error: { color: colors.danger, fontSize: 15 },
@@ -148,10 +155,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-  myTurn: { borderWidth: 3, borderColor: colors.accent, backgroundColor: '#2A2519', paddingVertical: 24 },
-  myTurnText: { color: colors.accent, fontSize: 34, fontWeight: '800' },
-  turnRound: { color: colors.muted, fontSize: 14, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 },
-  turnText: { color: colors.text, fontSize: 22, fontWeight: '700' },
+  myTurn: { borderWidth: 3, borderColor: colors.gold, backgroundColor: colors.turnBg, paddingVertical: 24 },
+  myTurnText: { color: colors.gold, fontSize: 34, fontFamily: fonts.display, textAlign: 'center' },
+  turnRound: { color: colors.muted, fontSize: 14, fontFamily: fonts.display, letterSpacing: 2 },
+  turnText: { color: colors.text, fontSize: 22, fontFamily: fonts.display },
   hpBox: {
     gap: 12,
     padding: 16,

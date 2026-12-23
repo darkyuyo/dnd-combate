@@ -7,8 +7,10 @@ import { Field } from '@/components/Field';
 import { parseIntStrict } from '@/domain/hp';
 import { errorMessage } from '@/lib/errors';
 import { colors } from '@/theme/colors';
+import { fonts } from '@/theme/fonts';
 
-type Props = { me: Combatant; onRolled: (d20: number, total: number) => void };
+/** `animate`: la tiró la app (se muestra el dado rodando); con el dado físico no hace falta. */
+type Props = { me: Combatant; onRolled: (d20: number, total: number, animate: boolean) => void };
 
 /** El jugador tira su iniciativa: d20 + modificador en el servidor, o escribe su dado físico. */
 export function RollInitiativePanel({ me, onRolled }: Props) {
@@ -32,7 +34,7 @@ export function RollInitiativePanel({ me, onRolled }: Props) {
     setError(null);
     try {
       const total = await rollInitiative(me.id, value);
-      onRolled(total - mod, total);
+      onRolled(total - mod, total, kind === 'auto');
     } catch (e) {
       setError(errorMessage(e));
       setBusy(null);
@@ -70,9 +72,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: colors.surface,
     borderWidth: 2,
-    borderColor: colors.accent,
+    borderColor: colors.gold,
   },
-  title: { color: colors.text, fontSize: 24, fontWeight: '800' },
+  title: { color: colors.gold, fontSize: 24, fontFamily: fonts.display },
   muted: { color: colors.muted, fontSize: 15 },
   divider: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   line: { flex: 1, height: 1, backgroundColor: colors.border },

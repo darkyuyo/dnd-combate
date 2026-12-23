@@ -14,9 +14,11 @@ import {
 } from '@/api/rooms';
 import { Button } from '@/components/Button';
 import { ConfirmButton } from '@/components/ConfirmButton';
+import { DiceRollOverlay, type DiceResult } from '@/components/DiceRoll';
 import { initiativeOrder, missingInitiative, moveInOrder } from '@/domain/initiative';
 import { useAction } from '@/hooks/useAction';
 import { colors } from '@/theme/colors';
+import { fonts } from '@/theme/fonts';
 
 import { AddCombatantsForm } from './AddCombatantsForm';
 import { CombatantCard } from './CombatantCard';
@@ -36,6 +38,7 @@ export function DmRoom({ state, reload }: Props) {
   const wide = width >= 900;
   const { room, combatants, secrets } = state;
   const { busy, error, run } = useAction(reload);
+  const [dice, setDice] = useState<DiceResult[] | null>(null);
   const inLobby = room.status === 'lobby';
   const inCombat = room.status === 'combat';
   // Combatiente con el editor de vida abierto (uno a la vez, para no llenar la pantalla).
@@ -101,7 +104,12 @@ export function DmRoom({ state, reload }: Props) {
             <Button label={`Tirar por enemigos y aliados (${missingNpcs.length})`} size="small" loading={busy === 'roll-npcs'}
               onPress={() =>
                 run('roll-npcs', async () => {
-                  for (const c of missingNpcs) await rollInitiative(c.id);
+                  const results: DiceResult[] = [];
+                  try {
+                    for (const c of missingNpcs) results.push(diceFor(c, await rollInitiative(c.id)));
+                  } finally {
+                    if (results.length > 0) setDice(results);
+                  }
                 })
               } />
           ) : null}
@@ -118,7 +126,7 @@ export function DmRoom({ state, reload }: Props) {
                 <>
                   <Button label={c.kind === 'player' ? 'Tirar por él (ausente)' : 'Tirar d20'} size="small"
                     variant={c.kind === 'player' ? 'secondary' : 'primary'} loading={busy === `roll:${c.id}`}
-                    onPress={() => run(`roll:${c.id}`, () => rollInitiative(c.id))} />
+                    onPress={() => run(`roll:${c.id}`, async () => setDice([diceFor(c, await rollInitiative(c.id))]))} />
                   {revealButton(c)}
                   {hpToggle(c)}
                 </>
@@ -186,15 +194,21 @@ export function DmRoom({ state, reload }: Props) {
           />
         </View>
       </View>
+      <DiceRollOverlay rolls={dice} onClose={() => setDice(null)} />
     </View>
   );
+}
+
+function diceFor(c: Combatant, total: number): DiceResult {
+  const modifier = c.modifier ?? 0;
+  return { label: c.name, d20: total - modifier, modifier };
 }
 
 const styles = StyleSheet.create({
   wrap: { gap: 16 },
   kicker: { color: colors.muted, fontSize: 15 },
-  roomName: { color: colors.text, fontSize: 28, fontWeight: '700' },
-  phase: { color: colors.accent, fontSize: 16, fontWeight: '700', marginTop: 4 },
+  roomName: { color: colors.text, fontSize: 30, fontFamily: fonts.display },
+  phase: { color: colors.accent, fontSize: 16, fontFamily: fonts.displayMedium, marginTop: 4 },
   error: { color: colors.danger, fontSize: 16 },
   cols: { gap: 24 },
   colsWide: { flexDirection: 'row', alignItems: 'flex-start' },
@@ -203,16 +217,16 @@ const styles = StyleSheet.create({
   sideCol: { flex: 2 },
   section: { gap: 10 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' },
-  title: { color: colors.muted, fontSize: 15, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 },
+  title: { color: colors.gold, fontSize: 16, fontFamily: fonts.display, letterSpacing: 1 },
   muted: { color: colors.muted, fontSize: 14 },
   turnBar: {
     gap: 8,
     padding: 16,
     borderRadius: 14,
     borderWidth: 2,
-    borderColor: colors.accent,
-    backgroundColor: colors.surface,
+    borderColor: colors.gold,
+    backgroundColor: colors.turnBg,
   },
-  turnRound: { color: colors.accent, fontSize: 15, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 1 },
-  turnName: { color: colors.text, fontSize: 24, fontWeight: '700' },
+  turnRound: { color: colors.gold, fontSize: 15, fontFamily: fonts.display, letterSpacing: 2 },
+  turnName: { color: colors.text, fontSize: 26, fontFamily: fonts.display },
 });

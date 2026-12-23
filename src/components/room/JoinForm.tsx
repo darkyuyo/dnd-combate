@@ -7,6 +7,7 @@ import { Field } from '@/components/Field';
 import { parseIntStrict } from '@/domain/hp';
 import { errorMessage } from '@/lib/errors';
 import { colors } from '@/theme/colors';
+import { fonts } from '@/theme/fonts';
 
 type Props = { preview: RoomPreview; onJoined: () => void };
 
@@ -83,8 +84,8 @@ const styles = StyleSheet.create({
   wrap: { gap: 16 },
   header: { gap: 4, marginBottom: 8 },
   kicker: { color: colors.muted, fontSize: 15 },
-  title: { color: colors.text, fontSize: 28, fontWeight: '700' },
-  code: { color: colors.accent, fontSize: 18, fontWeight: '700', letterSpacing: 4 },
+  title: { color: colors.text, fontSize: 30, fontFamily: fonts.display },
+  code: { color: colors.gold, fontSize: 18, fontFamily: fonts.display, letterSpacing: 4 },
   row: { flexDirection: 'row', gap: 12 },
   error: { color: colors.danger, fontSize: 16 },
   muted: { color: colors.muted, fontSize: 14 },

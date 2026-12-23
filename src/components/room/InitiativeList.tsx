@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { Combatant, EnemySecret } from '@/api/rooms';
 import { initiativeOrder } from '@/domain/initiative';
 import { colors } from '@/theme/colors';
+import { fonts } from '@/theme/fonts';
 
 import { CombatantCard } from './CombatantCard';
 
@@ -49,6 +50,6 @@ export function InitiativeList({ combatants, secrets, myUserId, currentId, actio
 
 const styles = StyleSheet.create({
   wrap: { gap: 10 },
-  title: { color: colors.muted, fontSize: 15, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 },
+  title: { color: colors.gold, fontSize: 16, fontFamily: fonts.display, letterSpacing: 1 },
   empty: { color: colors.muted, fontSize: 16 },
 });

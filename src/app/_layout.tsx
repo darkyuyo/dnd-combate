@@ -1,12 +1,20 @@
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ensureSession } from '@/lib/auth';
 import { colors } from '@/theme/colors';
+import { fontAssets, fonts } from '@/theme/fonts';
+
+// La pantalla de inicio (el d20) se queda hasta que carga la fuente, para no ver el cambio de letra.
+SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts(fontAssets);
+  const fontsDone = fontsLoaded || !!fontError;
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -20,6 +28,13 @@ export default function RootLayout() {
       alive = false;
     };
   }, [attempt]);
+
+  useEffect(() => {
+    if (fontsDone) SplashScreen.hideAsync();
+  }, [fontsDone]);
+
+  // Si la fuente falla se sigue con la del sistema: no es motivo para no abrir la app.
+  if (!fontsDone) return null;
 
   if (!ready) {
     return (
@@ -48,7 +63,9 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: colors.surface },
-          headerTintColor: colors.text,
+          headerTintColor: colors.gold,
+          headerTitleStyle: { fontFamily: fonts.display, color: colors.text },
+          headerShadowVisible: false,
           contentStyle: { backgroundColor: colors.bg },
         }}
       />
@@ -66,6 +83,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
   },
   error: { color: colors.danger, fontSize: 16, textAlign: 'center' },
-  button: { backgroundColor: colors.accent, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 14 },
-  buttonText: { color: colors.bg, fontSize: 18, fontWeight: '700' },
+  button: { backgroundColor: colors.primary, borderRadius: 12, paddingHorizontal: 24, paddingVertical: 14 },
+  buttonText: { color: colors.onPrimary, fontSize: 18, fontFamily: fonts.display },
 });

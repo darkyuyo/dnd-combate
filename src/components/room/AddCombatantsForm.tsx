@@ -7,6 +7,7 @@ import { Field } from '@/components/Field';
 import { parseIntStrict } from '@/domain/hp';
 import { errorMessage } from '@/lib/errors';
 import { colors } from '@/theme/colors';
+import { fonts } from '@/theme/fonts';
 
 type Props = { roomId: string; onAdded: () => void };
 
@@ -108,12 +109,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  title: { color: colors.muted, fontSize: 15, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 },
+  title: { color: colors.gold, fontSize: 16, fontFamily: fonts.display, letterSpacing: 1 },
   segment: { flexDirection: 'row', borderRadius: 12, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
-  segItem: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
-  segActive: { backgroundColor: colors.accent },
-  segText: { color: colors.text, fontSize: 16, fontWeight: '600' },
-  segTextActive: { color: colors.bg },
+  segItem: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceRaised },
+  segActive: { backgroundColor: colors.primary },
+  segText: { color: colors.text, fontSize: 16, fontFamily: fonts.displayMedium },
+  segTextActive: { color: colors.onPrimary },
   row: { flexDirection: 'row', gap: 10 },
   check: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
   box: {
@@ -125,8 +126,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  boxOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-  tick: { color: colors.bg, fontSize: 18, fontWeight: '800' },
+  boxOn: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
+  tick: { color: colors.onPrimary, fontSize: 18, fontWeight: '800' },
   checkText: { color: colors.text, fontSize: 15, flex: 1 },
   error: { color: colors.danger, fontSize: 15 },
 });

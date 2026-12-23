@@ -5,6 +5,7 @@ import type { Combatant, EnemySecret } from '@/api/rooms';
 import { HpBar } from '@/components/HpBar';
 import { statusColor, statusLabel } from '@/domain/status';
 import { colors } from '@/theme/colors';
+import { fonts } from '@/theme/fonts';
 
 const KIND_LABEL = { player: 'Jugador', ally: 'Aliado', enemy: 'Enemigo' } as const;
 const KIND_COLOR = { player: colors.accent, ally: colors.hp, enemy: colors.danger } as const;
@@ -90,13 +91,13 @@ const styles = StyleSheet.create({
   },
   mine: { borderColor: colors.accent },
   down: { opacity: 0.6 },
-  current: { borderColor: colors.accent, borderWidth: 3, backgroundColor: '#2A2519', opacity: 1 },
-  turnTag: { color: colors.accent, fontSize: 13, fontWeight: '800', letterSpacing: 1 },
+  current: { borderColor: colors.gold, borderWidth: 3, backgroundColor: colors.turnBg, opacity: 1 },
+  turnTag: { color: colors.gold, fontSize: 13, fontFamily: fonts.display, letterSpacing: 1.5 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   position: { color: colors.muted, fontSize: 22, fontWeight: '800', minWidth: 28, textAlign: 'center' },
   titleCol: { flex: 1, gap: 4 },
-  name: { color: colors.text, fontSize: 18, fontWeight: '600' },
-  you: { color: colors.accent, fontSize: 15, fontWeight: '400' },
+  name: { color: colors.text, fontSize: 18, fontFamily: fonts.displayMedium },
+  you: { color: colors.accent, fontSize: 15 },
   badges: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   badge: {
     fontSize: 12,
